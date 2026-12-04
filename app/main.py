@@ -1,6 +1,8 @@
 from itertools import count
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, status
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 app = FastAPI(title="API de tarefas")
@@ -20,6 +22,11 @@ class Tarefa(TarefaAtualizacao):
 
 _tarefas: dict[int, Tarefa] = {}
 _ids = count(1)
+
+
+@app.get("/", include_in_schema=False)
+async def interface_web() -> FileResponse:
+    return FileResponse(Path(__file__).with_name("index.html"), media_type="text/html")
 
 
 @app.get("/health")
