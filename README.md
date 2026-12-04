@@ -26,6 +26,7 @@ histórico local e `git push` envia os commits para o repositório no GitHub.
 | 1.4 | Criação de `CONTRIBUINDO.md` em uma branch e integração por PR |
 | 2.1 | Mapa de atores da jornada de atendimento do Seguro-Desemprego pela URA CAIXA |
 | 3.1 | Service Blueprint AS-IS do mesmo atendimento, com cinco camadas e diagrama |
+| 4.1 | API REST de uma lista de tarefas com POST, GET e PUT |
 
 ## Exercício 2.1 — Mapa de atores
 
@@ -77,6 +78,70 @@ com os nove arquivos na raiz, na entrega do [PR #4](https://github.com/contatoma
 Somente depois da confirmação no histórico oficial, os arquivos e o marcador
 foram movidos, sem alterações de conteúdo, para
 [exercicios/3.1](exercicios/3.1/README.md), conforme a organização solicitada.
+
+## Exercício 4.1 — API REST de tarefas
+
+- **Aluno** — Maycon Douglas, turma TD-2026-03.
+- **Disciplina** — Transformação Digital (IDP-TD 2026).
+- **Framework e servidor** — FastAPI e Uvicorn.
+
+A API gerencia tarefas em memória. Cada tarefa tem um `id` inteiro, um
+`titulo` e o indicador booleano `concluida`.
+
+### Estrutura
+
+- [app/main.py](app/main.py) — rotas e modelos da API.
+- [app/index.html](app/index.html) — interface web que consome a API.
+- [requirements.txt](requirements.txt) — dependências de execução.
+- [.autograde-exercise](.autograde-exercise) — marcador `4.1` para o autograde.
+
+### Como rodar
+
+Na raiz do repositório, com Python 3.10 ou superior, crie e ative um ambiente
+virtual e inicie o servidor.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+uvicorn app.main:app --port 8000
+```
+
+Abra `http://localhost:8000` para criar, consultar, editar e concluir tarefas pela
+interface web. A documentação interativa da API está em `http://localhost:8000/docs`.
+
+### Endpoints
+
+| Método | Rota | Corpo da requisição | Resposta |
+| --- | --- | --- | --- |
+| GET | `/health` | — | `200` com `{"status":"ok"}` |
+| POST | `/tarefas` | `{"titulo":"estudar APIs"}` | `201` com a tarefa criada e `concluida: false` |
+| GET | `/tarefas` | — | `200` com a lista de tarefas |
+| GET | `/tarefas/{id}` | — | `200` com a tarefa ou `404` |
+| PUT | `/tarefas/{id}` | `{"titulo":"estudar APIs REST","concluida":true}` | `200` com a tarefa atualizada ou `404` |
+
+### Como validar
+
+Reinicie o servidor antes de cada avaliação para esvaziar a lista e permitir
+que o primeiro POST receba o ID `1`. Com a API no ar, execute na raiz, em outro
+terminal com o autograde atualizado e autenticado.
+
+```bash
+autograde validar 4.1
+```
+
+Confira o boletim, confirme o envio quando solicitado e consulte `autograde notas`
+para verificar o registro da avaliação.
+
+### Decisões de implementação
+
+FastAPI valida os dados de entrada e gera a documentação OpenAPI a partir
+dos modelos. Um dicionário indexado por ID mantém as tarefas no processo do
+servidor, e um contador sequencial começa em `1` a cada inicialização. O PUT
+substitui os dois campos editáveis e conserva o ID. A consulta e a atualização
+de um ID inexistente retornam HTTP `404`.
+
+[Tutorial oficial do exercício 4.1](https://github.com/alexlopespereira/idp_governodigital/blob/main/exercicios/tutorial_4.1.md)
 
 ## Colaboração pelo GitHub CLI
 

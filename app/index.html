@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Minhas tarefas</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, sans-serif;
+      color: #152c25;
+      background: #edf3ef;
+      --green: #156448;
+      --green-dark: #0e4936;
+      --muted: #4d6259;
+      --line: #d3dfd8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    h1, h2, p { margin: 0; }
+    input, button { font: inherit; }
+
+    .wrap {
+      width: min(100% - 2rem, 48rem);
+      margin-inline: auto;
+    }
+
+    .hero {
+      padding: 3.25rem 0 4.25rem;
+      color: #f2fcf6;
+      background: #13382d;
+    }
+
+    .hero .wrap {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1.5rem 2rem;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      font-weight: 730;
+      letter-spacing: -.055em;
+      line-height: 1.06;
+    }
+
+    .progress-panel { width: min(100%, 15rem); }
+    .progress-label {
+      display: block;
+      margin-bottom: .45rem;
+      color: #d0e7db;
+      font-size: .875rem;
+      font-weight: 600;
+    }
+
+    progress {
+      display: block;
+      width: 100%;
+      height: .5rem;
+      overflow: hidden;
+      border: 0;
+      border-radius: 1rem;
+      background: #366351;
+      color: #b8e899;
+    }
+
+    progress::-webkit-progress-bar { background: #366351; }
+    progress::-webkit-progress-value { background: #b8e899; }
+    progress::-moz-progress-bar { background: #b8e899; }
+
+    main { padding-bottom: 3rem; }
+    .create, .task, .message {
+      border: 1px solid var(--line);
+      border-radius: .875rem;
+      background: white;
+    }
+
+    .create {
+      position: relative;
+      margin-top: -2rem;
+      padding: clamp(1rem, 4vw, 1.5rem);
+      box-shadow: 0 8px 24px #13382d0a;
+    }
+
+    .field-label {
+      display: block;
+      margin-bottom: .5rem;
+      font-weight: 700;
+    }
+
+    .form-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .65rem;
+    }
+
+    input[type="text"] {
+      flex: 1 1 15rem;
+      width: 100%;
+      min-width: 0;
+      min-height: 2.75rem;
+      padding: .6rem .8rem;
+      border: 1px solid #9cafa4;
+      border-radius: .5rem;
+      color: inherit;
+      background: #fff;
+    }
+
+    input::placeholder { color: var(--muted); }
+
+    button {
+      min-height: 2.75rem;
+      padding: .55rem .85rem;
+      border: 1px solid transparent;
+      border-radius: .5rem;
+      color: #fff;
+      background: var(--green);
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) { background: var(--green-dark); }
+    button:disabled { opacity: .6; cursor: default; }
+
+    .secondary {
+      border-color: #c2d2c8;
+      color: var(--green-dark);
+      background: #f6faf7;
+    }
+
+    .secondary:hover:not(:disabled) { background: #e5f0e9; }
+
+    :is(input, button):focus-visible {
+      outline: 3px solid #237759;
+      outline-offset: 3px;
+    }
+
+    .tasks-section { margin-top: 1.8rem; }
+
+    .list-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: .35rem 1rem;
+      margin-bottom: .7rem;
+    }
+
+    h2 { font-size: 1.25rem; letter-spacing: -.02em; }
+    #task-count { color: var(--muted); font-size: .875rem; }
+
+    .task-list {
+      display: grid;
+      gap: .6rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .task { padding: .7rem .85rem; }
+    .task-view { display: flex; align-items: center; gap: .75rem; }
+    .task-label {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      min-width: 0;
+      min-height: 2.75rem;
+      overflow-wrap: anywhere;
+      cursor: pointer;
+    }
+
+    input[type="checkbox"] {
+      flex: 0 0 auto;
+      width: 1.2rem;
+      height: 1.2rem;
+      margin: 0;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+
+    input:checked + span { color: var(--muted); text-decoration: line-through; }
+
+    .message { padding: 1rem; color: var(--muted); }
+    .message button { margin-top: .75rem; }
+
+    #error:not(:empty) {
+      margin-top: .75rem;
+      padding: 1rem;
+      border: 1px solid #e8bab4;
+      border-radius: .875rem;
+      color: #822322;
+      background: #fff4f2;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 30rem) {
+      .hero { padding-top: 2.25rem; }
+      .create button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <h1>Minhas tarefas</h1>
+      <div class="progress-panel" id="progress-panel" hidden>
+        <span class="progress-label" id="progress-label"></span>
+        <progress id="progress-bar" aria-labelledby="progress-label"></progress>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <form class="create" id="create-form">
+      <label class="field-label" for="task-title">Nova tarefa</label>
+      <div class="form-controls">
+        <input id="task-title" name="titulo" type="text" placeholder="Ex.: Estudar APIs REST" required disabled>
+        <button type="submit" disabled>Adicionar</button>
+      </div>
+    </form>
+
+    <p class="visually-hidden" id="feedback" role="status"></p>
+    <p id="error" role="alert"></p>
+
+    <section class="tasks-section" aria-labelledby="list-title">
+      <div class="list-heading">
+        <h2 id="list-title">Lista de tarefas</h2>
+        <p id="task-count" hidden></p>
+      </div>
+      <div class="message" id="list-message">
+        <p id="list-message-text" aria-live="polite">Carregando tarefas…</p>
+        <button class="secondary" id="retry" type="button" hidden>Tentar novamente</button>
+      </div>
+      <ul class="task-list" id="tasks" role="list"></ul>
+    </section>
+  </main>
+
+  <template id="task-template">
+    <li class="task">
+      <div class="task-view">
+        <label class="task-label">
+          <input type="checkbox">
+          <span></span>
+        </label>
+        <button class="secondary" type="button">Editar</button>
+      </div>
+      <form class="task-edit" hidden>
+        <label class="field-label">
+          Editar título
+        </label>
+        <div class="form-controls">
+          <input name="titulo" type="text" required>
+          <button type="submit">Salvar</button>
+          <button class="secondary" type="button">Cancelar</button>
+        </div>
+      </form>
+    </li>
+  </template>
+
+  <script>
+    const createForm = document.querySelector("#create-form");
+    const createInput = document.querySelector("#task-title");
+    const createButton = createForm.querySelector("button");
+    const list = document.querySelector("#tasks");
+    const template = document.querySelector("#task-template");
+    const count = document.querySelector("#task-count");
+    const progressPanel = document.querySelector("#progress-panel");
+    const progressLabel = document.querySelector("#progress-label");
+    const progressBar = document.querySelector("#progress-bar");
+    const listMessage = document.querySelector("#list-message");
+    const listMessageText = document.querySelector("#list-message-text");
+    const retry = document.querySelector("#retry");
+    const errorMessage = document.querySelector("#error");
+    const feedback = document.querySelector("#feedback");
+    const tasks = new Map();
+
+    async function request(path, method = "GET", body) {
+      const options = { method };
+      if (body !== undefined) {
+        options.headers = { "Content-Type": "application/json" };
+        options.body = JSON.stringify(body);
+      }
+      const response = await fetch(path, options);
+      if (!response.ok) {
+        const error = new Error("A API devolveu um erro.");
+        error.status = response.status;
+        throw error;
+      }
+      return response.json();
+    }
+
+    function showError(message = "") {
+      errorMessage.textContent = message;
+    }
+
+    function readTitle(input) {
+      const title = input.value.trim();
+      if (!title) {
+        input.setCustomValidity("Digite um título para a tarefa.");
+        input.reportValidity();
+      }
+      return title;
+    }
+
+    function updateSummary() {
+      const completed = Array.from(tasks.values()).filter(task => task.concluida).length;
+      const total = tasks.size;
+      count.textContent = total === 1 ? "1 tarefa" : `${total} tarefas`;
+      count.hidden = false;
+      progressLabel.textContent = `${completed} de ${total} concluídas`;
+      progressBar.max = total || 1;
+      progressBar.value = completed;
+      progressPanel.hidden = false;
+      listMessage.hidden = total > 0;
+      listMessageText.textContent = "Nenhuma tarefa cadastrada.";
+    }
+
+    function appendTask(task) {
+      const row = template.content.firstElementChild.cloneNode(true);
+      const view = row.querySelector(".task-view");
+      const checkbox = row.querySelector("input[type=checkbox]");
+      const title = row.querySelector(".task-label span");
+      const editButton = view.querySelector("button");
+      const editForm = row.querySelector("form");
+      const editInput = editForm.querySelector("input");
+      const saveButton = editForm.querySelector("button[type=submit]");
+      const cancelButton = editForm.querySelector("button[type=button]");
+      editInput.id = `task-title-${task.id}`;
+      editForm.querySelector("label").htmlFor = editInput.id;
+
+      function drawTask() {
+        tasks.set(task.id, task);
+        checkbox.checked = task.concluida;
+        title.textContent = task.titulo;
+        editButton.setAttribute("aria-label", `Editar: ${task.titulo}`);
+      }
+
+      function toggleEditor(open, moveFocus = true) {
+        view.hidden = open;
+        editForm.hidden = !open;
+        if (open) {
+          editInput.value = task.titulo;
+          editInput.setCustomValidity("");
+          editInput.focus();
+          editInput.select();
+        } else if (moveFocus) {
+          editButton.focus();
+        }
+      }
+
+      async function saveTask(changes, editing) {
+        showError();
+        const rowHadFocus = row.contains(document.activeElement);
+        checkbox.disabled = true;
+        editButton.disabled = true;
+        saveButton.disabled = true;
+        cancelButton.disabled = true;
+        editInput.readOnly = true;
+
+        let saved = false;
+        try {
+          task = await request(`/tarefas/${task.id}`, "PUT", changes);
+          saved = true;
+          feedback.textContent = `Tarefa atualizada: ${task.titulo}.`;
+        } catch (error) {
+          showError(error.status === 404
+            ? "A tarefa não está mais na lista. Recarregue a página para atualizá-la."
+            : "Não foi possível atualizar a tarefa. Tente novamente.");
+        } finally {
+          drawTask();
+          updateSummary();
+          checkbox.disabled = false;
+          editButton.disabled = false;
+          saveButton.disabled = false;
+          cancelButton.disabled = false;
+          editInput.readOnly = false;
+        }
+
+        const active = document.activeElement;
+        const restoreFocus = rowHadFocus && (active === document.body || row.contains(active));
+        if (saved && editing) {
+          toggleEditor(false, restoreFocus);
+        } else if (restoreFocus) {
+          (editing ? editInput : checkbox).focus();
+        }
+      }
+
+      checkbox.addEventListener("change", () => {
+        saveTask({ titulo: task.titulo, concluida: checkbox.checked }, false);
+      });
+      editButton.addEventListener("click", () => toggleEditor(true));
+      cancelButton.addEventListener("click", () => toggleEditor(false));
+      editInput.addEventListener("input", () => editInput.setCustomValidity(""));
+      editForm.addEventListener("submit", event => {
+        event.preventDefault();
+        const newTitle = readTitle(editInput);
+        if (newTitle) {
+          saveTask({ titulo: newTitle, concluida: task.concluida }, true);
+        }
+      });
+      drawTask();
+      list.append(row);
+    }
+
+    async function loadTasks() {
+      retry.hidden = true;
+      listMessageText.textContent = "Carregando tarefas…";
+      try {
+        const loadedTasks = await request("/tarefas");
+        loadedTasks.forEach(appendTask);
+        updateSummary();
+        createInput.disabled = false;
+        createButton.disabled = false;
+      } catch {
+        listMessageText.textContent = "Não foi possível carregar as tarefas.";
+        retry.hidden = false;
+      }
+    }
+
+    createInput.addEventListener("input", () => createInput.setCustomValidity(""));
+    createForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const title = readTitle(createInput);
+      if (!title) return;
+
+      showError();
+      createInput.readOnly = true;
+      createButton.disabled = true;
+      try {
+        const task = await request("/tarefas", "POST", { titulo: title });
+        appendTask(task);
+        updateSummary();
+        createInput.value = "";
+        feedback.textContent = `Tarefa adicionada: ${task.titulo}.`;
+      } catch {
+        showError("Não foi possível adicionar a tarefa. Tente novamente.");
+      } finally {
+        createInput.readOnly = false;
+        createButton.disabled = false;
+        if (document.activeElement === document.body || createForm.contains(document.activeElement)) {
+          createInput.focus();
+        }
+      }
+    });
+
+    retry.addEventListener("click", loadTasks);
+    loadTasks();
+  </script>
+</body>
+</html>
