@@ -27,6 +27,7 @@ histórico local e `git push` envia os commits para o repositório no GitHub.
 | 2.1 | Mapa de atores da jornada de atendimento do Seguro-Desemprego pela URA CAIXA |
 | 3.1 | Service Blueprint AS-IS do mesmo atendimento, com cinco camadas e diagrama |
 | 4.1 | API REST de uma lista de tarefas com POST, GET e PUT |
+| 4.2 | Servidor MCP local que cria e lista tarefas pela API do 4.1 |
 
 ## Exercício 2.1 — Mapa de atores
 
@@ -93,7 +94,6 @@ A API gerencia tarefas em memória. Cada tarefa tem um `id` inteiro, um
 - [app/main.py](app/main.py) — rotas e modelos da API.
 - [app/index.html](app/index.html) — interface web que consome a API.
 - [requirements.txt](requirements.txt) — dependências de execução.
-- [.autograde-exercise](.autograde-exercise) — marcador `4.1` para o autograde.
 
 ### Como rodar
 
@@ -142,6 +142,88 @@ substitui os dois campos editáveis e conserva o ID. A consulta e a atualizaçã
 de um ID inexistente retornam HTTP `404`.
 
 [Tutorial oficial do exercício 4.1](https://github.com/alexlopespereira/idp_governodigital/blob/main/exercicios/tutorial_4.1.md)
+
+## Exercício 4.2 — Servidor MCP de tarefas
+
+- **Aluno** — Maycon Douglas, turma TD-2026-03.
+- **Disciplina** — Transformação Digital (IDP-TD 2026).
+
+Um agente pode criar e listar tarefas chamando as ferramentas do servidor MCP
+local. O servidor conversa com o cliente MCP por stdio e chama a API REST do 4.1
+em `http://localhost:8000` para executar cada operação.
+
+### Estrutura
+
+- [servidor_mcp.py](servidor_mcp.py) — expõe as ferramentas com FastMCP e chama a API com HTTPX.
+- [cliente_teste.py](cliente_teste.py) — inicia o servidor MCP por stdio, exercita as ferramentas e imprime um único objeto JSON no stdout.
+- [requirements.txt](requirements.txt) — inclui o SDK `mcp` 1.x e `httpx`, além das dependências da API.
+- [.autograde-exercise](.autograde-exercise) — identifica o exercício ativo, `4.2`. Use o ID explícito para reavaliar o 4.1.
+
+### Ferramentas
+
+| Assinatura | Chamada HTTP | Resultado |
+| --- | --- | --- |
+| `criar_tarefa(titulo: str) -> dict` | `POST /tarefas` | Objeto da tarefa criada |
+| `listar_tarefas() -> list` | `GET /tarefas` | Lista de tarefas da API |
+
+### Como rodar
+
+Na raiz do repositório, crie o ambiente virtual se necessário. No primeiro
+terminal, ative o ambiente, instale as dependências e mantenha a API rodando.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m uvicorn app.main:app --port 8000
+```
+
+No segundo terminal, também na raiz, ative o mesmo ambiente e execute o
+cliente. Ele inicia o servidor MCP automaticamente.
+
+```bash
+source .venv/bin/activate
+python cliente_teste.py
+```
+
+Reinicie a API e mantenha a lista vazia antes de rodar o cliente para reproduzir
+o exemplo abaixo. Cada execução cria uma tarefa nova.
+
+```json
+{
+  "tools": ["criar_tarefa", "listar_tarefas"],
+  "criar_resultado": {"id": 1, "titulo": "tarefa via mcp", "concluida": false},
+  "listar_resultado": [
+    {"id": 1, "titulo": "tarefa via mcp", "concluida": false}
+  ]
+}
+```
+
+### Como validar
+
+Reinicie a API após o teste manual e mantenha-a no ar. No segundo terminal,
+ative a `.venv` para que o `python` chamado pelo autograde encontre o SDK do MCP.
+Use o autograde atualizado e autenticado.
+
+```bash
+source .venv/bin/activate
+autograde validar 4.2
+```
+
+Confira o boletim, confirme o envio quando solicitado e consulte `autograde notas`
+para verificar a nota registrada.
+
+O YAML oficial disponível na entrega lista o comando sem `extract: mcp_test`.
+Esse rótulo permite ao autograde associar o JSON às verificações de execução e
+já consta na definição do comando incorporada ao CLI.
+[YAML do exercício 4.2](https://github.com/alexlopespereira/idp_governodigital/blob/main/exercicios/4.2.yaml)
+
+### Reflexão
+
+A ferramenta `criar_tarefa(titulo)` encapsula o envio de um JSON por HTTP
+`POST /tarefas` e expõe ao agente apenas o parâmetro `titulo`.
+
+[Tutorial oficial do exercício 4.2](https://github.com/alexlopespereira/idp_governodigital/blob/main/exercicios/tutorial_4.2.md)
 
 ## Colaboração pelo GitHub CLI
 
