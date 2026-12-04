@@ -28,6 +28,7 @@ histórico local e `git push` envia os commits para o repositório no GitHub.
 | 3.1 | Service Blueprint AS-IS do mesmo atendimento, com cinco camadas e diagrama |
 | 4.1 | API REST de uma lista de tarefas com POST, GET e PUT |
 | 4.2 | Servidor MCP local que cria e lista tarefas pela API do 4.1 |
+| 5.1 | Consultas SQL geradas a partir de prompts em português |
 
 ## Exercício 2.1 — Mapa de atores
 
@@ -157,7 +158,6 @@ em `http://localhost:8000` para executar cada operação.
 - [servidor_mcp.py](servidor_mcp.py) — expõe as ferramentas com FastMCP e chama a API com HTTPX.
 - [cliente_teste.py](cliente_teste.py) — inicia o servidor MCP por stdio, exercita as ferramentas e imprime um único objeto JSON no stdout.
 - [requirements.txt](requirements.txt) — inclui o SDK `mcp` 1.x e `httpx`, além das dependências da API.
-- [.autograde-exercise](.autograde-exercise) — identifica o exercício ativo, `4.2`. Use o ID explícito para reavaliar o 4.1.
 
 ### Ferramentas
 
@@ -224,6 +224,24 @@ A ferramenta `criar_tarefa(titulo)` encapsula o envio de um JSON por HTTP
 `POST /tarefas` e expõe ao agente apenas o parâmetro `titulo`.
 
 [Tutorial oficial do exercício 4.2](https://github.com/alexlopespereira/idp_governodigital/blob/main/exercicios/tutorial_4.2.md)
+
+## Exercício 5.1 — SQL por prompt
+
+O autograde apresenta cinco tarefas sobre as tabelas `Products` e `Customers`.
+Para cada tarefa, descreva em português quais dados consultar e quais filtros
+ou agregações aplicar. O avaliador gera e executa a consulta a partir do prompt.
+
+O marcador [`.autograde-exercise`](.autograde-exercise) aponta para `5.1` neste
+mesmo repositório. Para reavaliar exercícios anteriores, informe o ID explícito,
+como `autograde validar 4.2`.
+
+```bash
+autograde validar 5.1
+```
+
+Confira o boletim, confirme a submissão e consulte `autograde notas` para verificar
+o resultado registrado.
+[Tutorial oficial do exercício 5.1](https://github.com/alexlopespereira/idp_governodigital/blob/main/exercicios/tutorial_5.1.md)
 
 ## Colaboração pelo GitHub CLI
 
